@@ -521,6 +521,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;margin:0;text-wrap:balanc
 .prose{position:relative}
 .prose > :not(figure){position:relative;z-index:1}
 .prose::after{content:"";display:block;clear:both}
+#ed figure[data-mode="wrap"]{cursor:grab;position:relative;z-index:2}
 #ed figure[data-mode="front"],#ed figure[data-mode="behind"]{cursor:move;outline:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:3px}
 #ed figure[data-mode="behind"]{z-index:2!important;opacity:.55}
 .prose figure[data-mode="wrap"] figcaption{text-align:left}
@@ -1383,7 +1384,7 @@ function widgetDialog(el,kind){
    onDanger:()=>{el.remove();scheduleSave();}});
 }
 function figureDialog(fig){const img=$("img",fig);const gal=fig.classList.contains("w-gallery");const w0=fig.dataset.w||"100",a0=fig.dataset.al||"center",m0=fig.dataset.mode||"inline",x0=fig.dataset.x,y0=fig.dataset.y;let prev=m0;
-  const F=[{k:"mode",l:"Layout",t:"select",o:[["inline","In line with text"],["wrap","Wrap text"],["behind","Behind text"],["front","In front of text"]],v:m0,h:"Behind text and In front of text let you drag the image anywhere in the post. Behind-text images show faded here so you can grab them."},{k:"w",l:"Width (%)",t:"range",min:10,max:100,step:5,v:w0,h:"You can also drag the orange dot at the image's corner."},{k:"al",l:"Side (in line and wrap text)",t:"select",o:[["center","Center"],["left","Left"],["right","Right"]],v:a0}];
+  const F=[{k:"mode",l:"Layout",t:"select",o:[["inline","In line with text"],["wrap","Text flows around (drag to place)"],["behind","Behind text"],["front","In front of text"]],v:m0,h:"Text flows around: drag the image to a spot between paragraphs and to the left or right; the text moves out of its way, exactly as it will look when posted. Behind and In front of text sit freely over the text."},{k:"w",l:"Width (%)",t:"range",min:10,max:100,step:5,v:w0,h:"You can also drag the orange dot at the image's corner."},{k:"al",l:"Side (in line and wrap text)",t:"select",o:[["center","Center"],["left","Left"],["right","Right"]],v:a0}];
   if(img&&!gal)F.push({k:"alt",l:"Alt text (describes the image)",v:img.getAttribute("alt")||""});
   if(!gal){const fc0=$("figcaption",fig);F.push({k:"cap",l:"Caption",v:fc0?fc0.textContent:"",h:"Leave empty for no caption."});}
   const d=dialog({title:gal?"Gallery":"Image",fields:F,danger:"Remove",ok:"Save",
@@ -1449,7 +1450,16 @@ $("#editor-root").addEventListener("click",e=>{
   const ed=$("#ed");if(ed&&ed.contains(e.target)){const w=e.target.closest(".w-btn,.w-poll,.w-embed");if(w){saveSel();widgetDialog(w,w.className.replace("w-",""));return;}const fig=e.target.closest("figure");if(fig&&e.target.tagName!=="FIGCAPTION"&&!e.target.classList.contains("rsz")&&!figMoved){figureDialog(fig);return;}const fn=e.target.closest("sup.fn");if(fn){dialog({title:"Footnote",fields:[{k:"t",l:"Footnote text",t:"textarea",v:fn.dataset.fn}],danger:"Remove",onOk:v=>{fn.dataset.fn=v.t;fn.title=v.t;scheduleSave();},onDanger:()=>{fn.remove();scheduleSave();}});}}
 });
 $("#editor-root").addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".rsz");
-  if(!h){const ff=e.target.closest&&e.target.closest('#ed figure[data-mode="front"],#ed figure[data-mode="behind"]');if(!ff||e.button!==0||e.target.tagName==="FIGCAPTION")return;
+  if(!h){const wf=e.target.closest&&e.target.closest('#ed figure[data-mode="wrap"]');
+    if(wf&&e.button===0&&e.target.tagName!=="FIGCAPTION"){e.preventDefault();const ed=$("#ed"),sx=e.clientX,sy=e.clientY;let moved=false;
+      const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<4)return;moved=true;
+        const r=ed.getBoundingClientRect();wf.dataset.al=ev.clientX<r.left+r.width/2?"left":"right";
+        wf.style.pointerEvents="none";const el=document.elementFromPoint(Math.min(r.right-4,Math.max(r.left+4,ev.clientX)),Math.min(innerHeight-2,Math.max(2,ev.clientY)));wf.style.pointerEvents="";
+        let blk=el&&el!==ed?el.closest("#ed > *"):null;if(blk&&blk!==wf){const br=blk.getBoundingClientRect();const before=ev.clientY<br.top+br.height/2;const ref=before?blk:blk.nextSibling;if(ref!==wf&&ref!==wf.nextSibling)ed.insertBefore(wf,ref);}
+        sizeFig(wf);};
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(moved){figMoved=true;fitFree(ed);scheduleSave();setTimeout(()=>{figMoved=false;},60);}};
+      addEventListener("pointermove",mv);addEventListener("pointerup",up);return;}
+  const ff=e.target.closest&&e.target.closest('#ed figure[data-mode="front"],#ed figure[data-mode="behind"]');if(!ff||e.button!==0||e.target.tagName==="FIGCAPTION")return;
     e.preventDefault();const ed=$("#ed"),sx=e.clientX,sy=e.clientY,fx=ff.offsetLeft,fy=ff.offsetTop;let moved=false;
     const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;ff.dataset.x=String(Math.round(Math.max(-20,Math.min(100,(fx+dx)/ed.clientWidth*100))*10)/10);ff.dataset.y=String(Math.round(Math.max(0,fy+dy)));sizeFig(ff);};
     const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(moved){figMoved=true;fitFree(ed);scheduleSave();setTimeout(()=>{figMoved=false;},60);}};
