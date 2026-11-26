@@ -148,7 +148,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:400;margin:0;text-wrap:balanc
 .empty strong{display:block;font-family:var(--display);font-weight:400;font-size:30px;color:var(--fg);margin-bottom:6px}
 
 /* post page */
-.post{max-width:760px;margin:46px auto 0;background:var(--glass-2);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-block:46px 50px;padding-left:max(22px,min(56px,6vw));padding-right:max(22px,min(56px,6vw))}
+.post{max-width:min(980px,calc(100vw - 40px));margin:46px auto 0;background:var(--glass-2);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-block:46px 50px;padding-left:max(22px,min(56px,6vw));padding-right:max(22px,min(56px,6vw))}
 @media (max-width:800px){.post{margin-left:12px;margin-right:12px}}
 .back{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--fg)}
@@ -634,7 +634,7 @@ function colorName(c){const h=toHex(c);const f=TC.find(t=>t[1]===h);return f?f[0
 function sizeFig(f){const mode=f.dataset.mode||"inline";let w=Math.max(10,Math.min(100,Number(f.dataset.w)||100));if(mode==="wrap"&&!f.dataset.w)w=45;const al=f.dataset.al||"center";const st=f.style;
   st.width=w+"%";st.position="";st.left="";st.top="";st.cssFloat="";st.zIndex="";st.marginTop="";
   if(mode==="wrap"){const r=al==="right";st.cssFloat=r?"right":"left";st.marginLeft=r?"1.4em":"0";st.marginRight=r?"0":"1.4em";st.marginTop=".3em";}
-  else if(mode==="front"||mode==="behind"){st.position="absolute";st.left=(Number(f.dataset.x)||0)+"%";st.top=(Number(f.dataset.y)||0)+"px";st.marginLeft="0";st.marginRight="0";st.marginTop="0";st.zIndex=mode==="front"?"3":"0";}
+  else if(mode==="front"||mode==="behind"){st.position="absolute";st.left=Math.max(0,Math.min(100-w,Number(f.dataset.x)||0))+"%";st.top=(Number(f.dataset.y)||0)+"px";st.marginLeft="0";st.marginRight="0";st.marginTop="0";st.zIndex=mode==="front"?"3":"0";}
   else{st.marginLeft=al==="left"?"0":"auto";st.marginRight=al==="right"?"0":"auto";}}
 function fitFree(root){let mb=0;$$("figure",root).forEach(f=>{if(f.style.position==="absolute")mb=Math.max(mb,f.offsetTop+f.offsetHeight);});root.style.minHeight=mb?mb+"px":"";}
 let figMoved=false;
